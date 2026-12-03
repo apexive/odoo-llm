@@ -1,6 +1,6 @@
 import logging
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -32,6 +32,26 @@ AUDIO_MIMETYPES = (
     "audio/mp4",
     "audio/m4a",
     "audio/x-m4a",
+)
+
+# Video mimetypes - NOT supported by any LLM provider
+VIDEO_MIMETYPES = (
+    "video/mp4",
+    "video/webm",
+    "video/quicktime",
+    "video/x-msvideo",
+    "video/x-matroska",
+    "video/ogg",
+)
+
+# Office document mimetypes - NOT supported via chat API
+OFFICE_MIMETYPES = (
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 )
 
 TEXT_MIMETYPES = (
@@ -97,6 +117,13 @@ class MailMessage(models.Model):
         store=True,
         index=True,  # Add index for better query performance
         help="The LLM role for this message (user, assistant, tool, system)",
+    )
+
+    is_error = fields.Boolean(
+        string="Is Error Message",
+        default=False,
+        index=True,
+        help="Error messages are shown to users but excluded from LLM context",
     )
 
     body_json = fields.Json(
@@ -288,3 +315,60 @@ class MailMessage(models.Model):
             except (ValueError, TypeError) as e:
                 _logger.warning("Failed to process audio attachment %s: %s", att.name, e)
         return audios
+
+    def _get_unsupported_attachments(
+        self,
+        provider_service,
+        is_multimodal=False,
+    ):
+        """Get list of attachments not supported by the current provider/model.
+
+        Works on recordsets so the ENTIRE conversation context can be validated
+        before sending it to the LLM (e.g. after switching to a text-only model,
+        previously valid images become unsupported).
+
+        Supported: images and PDFs (multimodal models only) and text files.
+        Unsupported (user is notified, file skipped): audio (not yet implemented),
+        video (no LLM supports it) and Office documents (convert to PDF first).
+
+        The notification message has is_error=True so it's excluded from
+        future LLM context, allowing the conversation to continue normally.
+
+        Args:
+            provider_service: The provider service name (e.g., 'anthropic', 'openai')
+            is_multimodal: Whether the model supports images/PDFs
+
+        Returns:
+            List of dicts with name, mimetype, and reason for each unsupported attachment
+        """
+        unsupported = []
+
+        for message in self:
+            for att in message.attachment_ids:
+                if not att.mimetype or not att.raw:
+                    continue
+
+                mimetype = att.mimetype
+                reason = None
+
+                if mimetype in VIDEO_MIMETYPES:
+                    reason = _("Video files are not supported")
+                elif mimetype in OFFICE_MIMETYPES:
+                    reason = _("Office documents must be converted to PDF first")
+                elif mimetype in AUDIO_MIMETYPES:
+                    reason = _("Audio files are not yet supported")
+                elif mimetype in IMAGE_MIMETYPES and not is_multimodal:
+                    reason = _("This model does not support images")
+                elif mimetype in PDF_MIMETYPES and not is_multimodal:
+                    reason = _("This model does not support PDFs")
+
+                if reason:
+                    unsupported.append(
+                        {
+                            "name": att.name,
+                            "mimetype": mimetype,
+                            "reason": reason,
+                        },
+                    )
+
+        return unsupported

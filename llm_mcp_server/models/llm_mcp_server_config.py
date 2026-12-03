@@ -1,3 +1,6 @@
+import re
+from urllib.parse import urlparse
+
 from jinja2 import Template
 from mcp.types import (
     Implementation,
@@ -30,15 +33,15 @@ CLAUDE_SERVER_CONFIG_TEMPLATE = Template("""{
 CLIENT_CONFIG_TEMPLATES = {
     "claude_desktop": Template("""{
   "mcpServers": {
-    "odoo-llm-mcp-server": {{ server_config }}
+    "{{ client_name }}": {{ server_config }}
   }
 }"""),
     "claude_code": Template(
-        "claude mcp add-json odoo-llm-mcp-server '{{ server_config }}'"
+        "claude mcp add-json {{ client_name }} '{{ server_config }}'"
     ),
     "codex": Template("""experimental_use_rmcp_client = true
 
-[mcp_servers.odoo-llm-mcp-server]
+[mcp_servers.{{ client_name }}]
 url = "{{ mcp_url }}"
 http_headers.Authorization = "Bearer {{ api_key }}"
 """),
@@ -72,7 +75,6 @@ class LLMMCPServerConfig(models.Model):
         string="Supported Protocol Versions",
         required=False,
         help="List of additional MCP protocol versions this server supports (excluding latest) in json array[str]",
-        tracking=True,
     )
     all_supported_protocol_versions = fields.Json(
         string="All Supported Protocol Versions",
@@ -89,6 +91,13 @@ class LLMMCPServerConfig(models.Model):
         string="External URL",
         help="External URL that Letta can reach (e.g., http://host.docker.internal:8069 for Docker). "
         "Leave empty to auto-detect from web.base.url",
+        tracking=True,
+    )
+    client_name = fields.Char(
+        string="Client Name",
+        help="Name used to identify this MCP server in client configurations "
+        "(e.g. Claude Desktop, Claude Code, Codex). "
+        "Leave empty to auto-generate from the server URL.",
         tracking=True,
     )
 
@@ -216,7 +225,7 @@ class LLMMCPServerConfig(models.Model):
         help="Ready-to-use configuration for Codex CLI",
     )
 
-    @api.depends("external_url")
+    @api.depends("external_url", "client_name")
     def _compute_client_configs(self):
         """Compute client configuration snippets with placeholder API key."""
         for record in self:
@@ -224,6 +233,40 @@ class LLMMCPServerConfig(models.Model):
             record.config_claude_desktop = configs["claude_desktop"]
             record.config_claude_code = configs["claude_code"]
             record.config_codex = configs["codex"]
+
+    def _get_client_name(self):
+        """Get the client name for MCP configurations.
+
+        Returns the user-set client_name if present, otherwise
+        auto-generates a slug from the hostname and database name.
+        """
+        self.ensure_one()
+        if self.client_name:
+            return self.client_name
+        mcp_url = self.get_mcp_server_url()
+        dbname = self.env.cr.dbname
+        return self._slugify_mcp_url(mcp_url, dbname)
+
+    @staticmethod
+    def _slugify_mcp_url(url, dbname=""):
+        """Generate a slug from the MCP server URL and database name.
+
+        Format: odoo-{hostname}-{dbname}
+        Localhost / 127.x addresses are normalized to "localhost".
+        """
+        parsed = urlparse(url)
+        hostname = parsed.hostname or "localhost"
+
+        if hostname in ("localhost", "0.0.0.0") or hostname.startswith("127."):
+            hostname = "localhost"
+
+        host_slug = re.sub(r"[^a-z0-9]+", "-", hostname.lower()).strip("-")
+        db_slug = re.sub(r"[^a-z0-9]+", "-", dbname.lower()).strip("-") if dbname else ""
+
+        parts = ["odoo", host_slug]
+        if db_slug:
+            parts.append(db_slug)
+        return "-".join(parts)
 
     def generate_client_configs(self, api_key=None):
         """Generate configuration snippets for each MCP client.
@@ -237,6 +280,7 @@ class LLMMCPServerConfig(models.Model):
         self.ensure_one()
         key = api_key or API_KEY_PLACEHOLDER
         mcp_url = self.get_mcp_server_url()
+        client_name = self._get_client_name()
 
         # Render Claude server config (shared by Claude Desktop and Claude Code)
         server_config = CLAUDE_SERVER_CONFIG_TEMPLATE.render(
@@ -247,6 +291,7 @@ class LLMMCPServerConfig(models.Model):
             "mcp_url": mcp_url,
             "api_key": key,
             "server_config": server_config,
+            "client_name": client_name,
         }
 
         return {
