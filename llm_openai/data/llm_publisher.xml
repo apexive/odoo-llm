@@ -9,7 +9,7 @@
     >OpenAI is an artificial intelligence research organization. Founded in 2015, OpenAI's mission is to ensure that artificial general intelligence benefits all of humanity. The company is known for developing the GPT series of language models.</field>
         <field
       name="logo"
-      type="base64"
+      type="bytes"
       file="llm_openai/static/description/openai_logo.png"
     />
         <field name="meta">{

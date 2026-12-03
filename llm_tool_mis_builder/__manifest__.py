@@ -1,6 +1,6 @@
 {
     "name": "LLM Tool MIS Builder",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Productivity/LLM",
     "summary": "44 AI-powered tools for MIS Builder: create KPIs, configure periods, "
     "compute reports, drill down, and analyze variances through natural language",
@@ -57,12 +57,14 @@
         "mis_builder",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
     ],
     "images": [
         "static/description/banner.jpeg",
     ],
-    "installable": True,
+    # OCA mis_builder is not ported to Odoo 20.0 yet (installable=False in
+    # OCA/mis-builder branch 20.0). Re-enable once it is.
+    "installable": False,
     "application": False,
     "auto_install": False,
 }

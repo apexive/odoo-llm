@@ -81,7 +81,7 @@ class TestConfigTools(TransactionCase):
 
         # Verify changes
         self.website.invalidate_recordset()
-        self.assertEqual(self.website.social_twitter, "https://x.com/test")
+        self.assertEqual(self.website.company_id.social_twitter, "https://x.com/test")
         self.assertTrue(self.website.cookies_bar)
 
     def test_update_config_name(self):

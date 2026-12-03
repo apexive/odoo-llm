@@ -2,10 +2,14 @@ import base64
 import logging
 from urllib.parse import urlparse
 
-from mistralai import Mistral
 
 from odoo import _, api, models
 from odoo.exceptions import UserError
+
+try:
+    from mistralai.client import Mistral  # mistralai >= 2
+except ImportError:
+    from mistralai import Mistral  # mistralai 1.x
 
 _logger = logging.getLogger(__name__)
 

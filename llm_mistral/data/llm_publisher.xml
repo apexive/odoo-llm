@@ -9,7 +9,7 @@
     >Mistral AI is a French company specializing in artificial intelligence. They focus on developing open-source large language models and related technologies.</field>
         <field
       name="logo"
-      type="base64"
+      type="bytes"
       file="llm_mistral/static/description/mistral_logo.png"
     />
         <field name="meta">{

@@ -47,7 +47,7 @@ class WebsiteToolMedia(models.Model):
             Dictionary with matching media files
         """
         ws = self._resolve_website(website)
-        domain = ws.website_domain() + [("type", "=", "binary")]
+        domain = list(ws.website_domain()) + [("type", "=", "binary")]
         if name:
             domain.append(("name", "ilike", name))
         if mimetype:
@@ -118,7 +118,7 @@ class WebsiteToolMedia(models.Model):
             {
                 "name": name,
                 "type": "binary",
-                "datas": base64.b64encode(response.content),
+                "raw": response.content,
                 "mimetype": detected_mimetype,
                 "public": True,
                 "res_model": "ir.ui.view",
@@ -168,7 +168,7 @@ class WebsiteToolMedia(models.Model):
             {
                 "name": name,
                 "type": "binary",
-                "datas": data,
+                "raw": base64.b64decode(data),
                 "mimetype": mimetype,
                 "public": True,
                 "res_model": "ir.ui.view",

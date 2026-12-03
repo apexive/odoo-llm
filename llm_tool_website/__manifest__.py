@@ -1,6 +1,6 @@
 {
     "name": "LLM Tool Website",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Productivity/LLM",
     "summary": "31 AI-powered website tools: pages, content, media, menus, "
     "SEO, redirects, visitor analytics, and configuration",
@@ -61,7 +61,7 @@
         "website",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
     ],
     "images": [
         "static/description/banner.jpeg",

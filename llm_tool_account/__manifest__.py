@@ -1,6 +1,6 @@
 {
     "name": "LLM Tool Account",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Productivity/LLM",
     "summary": "18 AI-powered accounting tools for CPAs: trial balance, tax reports, "
     "journal entries, reconciliation, payments, and period close",
@@ -49,7 +49,7 @@
         "account",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
     ],
     "images": [
         "static/description/banner.jpeg",

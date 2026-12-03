@@ -78,13 +78,13 @@ class WebsiteToolConfig(models.Model):
             "homepage_url": ws.homepage_url or "/",
             "languages": languages,
             "social": {
-                "twitter": ws.social_twitter or "",
-                "facebook": ws.social_facebook or "",
-                "github": ws.social_github or "",
-                "linkedin": ws.social_linkedin or "",
-                "youtube": ws.social_youtube or "",
-                "instagram": ws.social_instagram or "",
-                "tiktok": ws.social_tiktok or "",
+                "twitter": ws.company_id.social_twitter or "",
+                "facebook": ws.company_id.social_facebook or "",
+                "github": ws.company_id.social_github or "",
+                "linkedin": ws.company_id.social_linkedin or "",
+                "youtube": ws.company_id.social_youtube or "",
+                "instagram": ws.company_id.social_instagram or "",
+                "tiktok": ws.company_id.social_tiktok or "",
             },
             "analytics": {
                 "google_analytics_key": ws.google_analytics_key or "",
@@ -149,6 +149,7 @@ class WebsiteToolConfig(models.Model):
             social_youtube: YouTube channel URL
             social_instagram: Instagram profile URL
             social_tiktok: TikTok profile URL
+                (social links are shared by all websites of the company)
             google_analytics_key: Google Analytics measurement ID
             cookies_bar: Show cookie consent bar (True/False)
             favicon: Base64-encoded favicon image data
@@ -194,7 +195,13 @@ class WebsiteToolConfig(models.Model):
         if not vals:
             raise UserError(_("No configuration fields to update"))
 
-        ws.write(vals)
+        # Odoo 20: social media links are stored on the website's company
+        company_vals = {k: v for k, v in vals.items() if k.startswith("social_")}
+        website_vals = {k: v for k, v in vals.items() if k not in company_vals}
+        if website_vals:
+            ws.write(website_vals)
+        if company_vals:
+            ws.company_id.write(company_vals)
 
         return {
             "id": ws.id,

@@ -1,63 +1,86 @@
 /** @odoo-module */
 
-import {
-  Component,
-  onMounted,
-  onWillUnmount,
-  useEffect,
-  useRef,
-} from "@odoo/owl";
+import { Component, signal, t, untrack, useEffect, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 
 /**
- * Generic JSON Editor Component
+ * Generic JSON Editor Component (Owl 3)
  *
  * A reusable component for editing JSON with schema-based validation and autocomplete.
  * Wraps the JSONEditor library (https://github.com/josdejong/jsoneditor)
  */
 export class JsonEditorComponent extends Component {
+  static template = "web_json_editor.JsonEditorComponent";
+
+  props = useProps({
+    value: t.or([t.object(), t.string()]).optional(),
+    onChange: t.function().optional(),
+    onError: t.function().optional(),
+    onValidationError: t.function().optional(),
+    height: t.string().optional("400px"),
+    mode: t.string().optional("code"),
+    modes: t.array().optional(),
+    schema: t.object().optional(),
+    schemaRefs: t.object().optional(),
+    search: t.boolean().optional(true),
+    history: t.boolean().optional(true),
+    indentation: t.number().optional(2),
+    mainMenuBar: t.boolean().optional(true),
+    navigationBar: t.boolean().optional(true),
+    statusBar: t.boolean().optional(true),
+    colorPicker: t.boolean().optional(true),
+    allowSchemaSuggestions: t.boolean().optional(true),
+    autocomplete: t.object().optional(),
+  });
+
+  editorRef = signal.ref();
+  _editor = signal(null);
+
   setup() {
-    this.editorRef = useRef("editor");
-    this.editor = null;
+    // Create the JSONEditor once the container is rendered, destroy on cleanup
+    useEffect(() => {
+      const el = this.editorRef();
+      if (!el) return;
+      return untrack(() => {
+        this.initEditor(el);
+        return () => this.destroyEditor();
+      });
+    });
 
-    onMounted(() => this.initEditor());
-    onWillUnmount(() => this.destroyEditor());
-
-    useEffect(
-      () => {
-        if (this.editor && this.props.value !== undefined) {
-          try {
-            const currentValue = this.editor.get();
-            // Avoid re-setting if the editor's current value is already what's in props.value
-            // This helps prevent potential cursor jumps or loss of intermediate (invalid) user input.
-            if (
-              JSON.stringify(currentValue) !== JSON.stringify(this.props.value)
-            ) {
-              this.setValue(this.props.value);
-            }
-          } catch (e) {
-            // If editor.get() fails (e.g. invalid JSON in 'code' mode), still try to set value from props.
-            this.setValue(this.props.value);
+    // Rerun when props.value changes (Owl 3 effects track what they read)
+    useEffect(() => {
+      const editor = this._editor();
+      const value = this.props.value;
+      if (!editor || value === undefined) return;
+      untrack(() => {
+        try {
+          // Avoid re-setting if the editor's current value is already what's in props.value
+          // This helps prevent potential cursor jumps or loss of intermediate (invalid) user input.
+          if (JSON.stringify(editor.get()) !== JSON.stringify(value)) {
+            this.setValue(value);
           }
+        } catch {
+          // If editor.get() fails (e.g. invalid JSON in 'code' mode), still try to set value from props.
+          this.setValue(value);
         }
-      },
-      // Dependency array: rerun effect if props.value changes
-      () => [this.props.value]
-    );
+      });
+    });
 
     // Update editor options when schema changes
-    useEffect(
-      () => {
-        if (this.editor && this.props.schema) {
-          this.updateSchema(this.props.schema);
-        }
-      },
-      () => [this.props.schema]
-    );
+    useEffect(() => {
+      const editor = this._editor();
+      const schema = this.props.schema;
+      if (editor && schema) {
+        untrack(() => this.updateSchema(schema));
+      }
+    });
   }
 
-  initEditor() {
-    if (!this.editorRef.el) return;
+  get editor() {
+    return this._editor();
+  }
+
+  initEditor(el) {
 
     // Default options
     const mode = this.props.mode || "code";
@@ -95,7 +118,7 @@ export class JsonEditorComponent extends Component {
     }
 
     // Create editor
-    this.editor = new JSONEditor(this.editorRef.el, options);
+    this._editor.set(new JSONEditor(el, options));
 
     // Set initial value
     if (this.props.value) {
@@ -330,32 +353,10 @@ export class JsonEditorComponent extends Component {
   destroyEditor() {
     if (this.editor) {
       this.editor.destroy();
-      this.editor = null;
+      this._editor.set(null);
     }
   }
 }
-
-JsonEditorComponent.template = "web_json_editor.JsonEditorComponent";
-JsonEditorComponent.props = {
-  value: { type: [Object, String], optional: true },
-  onChange: { type: Function, optional: true },
-  onError: { type: Function, optional: true },
-  onValidationError: { type: Function, optional: true },
-  height: { type: String, optional: true, default: "400px" },
-  mode: { type: String, optional: true, default: "code" },
-  modes: { type: Array, optional: true },
-  schema: { type: Object, optional: true },
-  schemaRefs: { type: Object, optional: true },
-  search: { type: Boolean, optional: true, default: true },
-  history: { type: Boolean, optional: true, default: true },
-  indentation: { type: Number, optional: true, default: 2 },
-  mainMenuBar: { type: Boolean, optional: true, default: true },
-  navigationBar: { type: Boolean, optional: true, default: true },
-  statusBar: { type: Boolean, optional: true, default: true },
-  colorPicker: { type: Boolean, optional: true, default: true },
-  allowSchemaSuggestions: { type: Boolean, optional: true, default: true },
-  autocomplete: { type: Object, optional: true },
-};
 
 // Register the component
 registry.category("components").add("json_editor", JsonEditorComponent);

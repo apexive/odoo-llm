@@ -18,7 +18,7 @@
     ],
     "website": "https://github.com/apexive/odoo-llm",
     "category": "Technical",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "depends": ["llm", "llm_tool"],
     "external_dependencies": {
         "python": ["anthropic"],

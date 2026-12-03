@@ -171,7 +171,7 @@ class WebsiteToolVisitor(models.Model):
         Track = self.env["website.track"].sudo()
         tracks = Track.search(
             [("visitor_id", "=", visitor.id)],
-            order="create_date desc",
+            order="visit_datetime desc",
             limit=50,
         )
         page_history = []
@@ -180,7 +180,7 @@ class WebsiteToolVisitor(models.Model):
                 {
                     "page": track.page_id.name if track.page_id else "",
                     "url": track.url or (track.page_id.url if track.page_id else ""),
-                    "visited_at": str(track.create_date) if track.create_date else "",
+                    "visited_at": str(track.visit_datetime) if track.visit_datetime else "",
                 }
             )
 

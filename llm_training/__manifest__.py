@@ -11,14 +11,13 @@
     "author": "Apexive Solutions LLC",
     "website": "https://github.com/apexive/odoo-llm",
     "category": "Technical",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "depends": ["base", "mail", "llm", "web_json_editor"],
     "data": [
-        "security/llm_training_security.xml",
-        "security/ir.model.access.csv",
         "views/llm_training_dataset_views.xml",
         "views/llm_training_job_views.xml",
         "views/llm_training_menu_views.xml",
+        "security/ir.access.csv",
     ],
     "images": [
         "static/description/banner.jpeg",

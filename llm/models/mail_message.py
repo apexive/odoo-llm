@@ -1,4 +1,3 @@
-import base64
 import logging
 
 from odoo import api, fields, models
@@ -197,7 +196,7 @@ class MailMessage(models.Model):
         """Get attachments filtered by mimetype."""
         self.ensure_one()
         return self.attachment_ids.filtered(
-            lambda att: att.mimetype and att.mimetype in mimetypes and att.datas,
+            lambda att: att.mimetype and att.mimetype in mimetypes and att.raw,
         )
 
     def _get_image_attachments(self):
@@ -205,7 +204,7 @@ class MailMessage(models.Model):
         images = []
         for att in self._get_attachments_by_mimetype(SUPPORTED_IMAGE_MIMETYPES):
             try:
-                raw_bytes = base64.b64decode(att.datas)
+                raw_bytes = att.raw.content
                 real_mimetype = _detect_image_mimetype(raw_bytes)
 
                 if real_mimetype:
@@ -219,7 +218,7 @@ class MailMessage(models.Model):
                     images.append(
                         {
                             "mimetype": real_mimetype,
-                            "data": att.datas.decode("utf-8"),
+                            "data": att.raw.to_base64(),
                             "name": att.name or "image",
                         },
                     )
@@ -232,7 +231,7 @@ class MailMessage(models.Model):
                     images.append(
                         {
                             "mimetype": att.mimetype,
-                            "data": att.datas.decode("utf-8"),
+                            "data": att.raw.to_base64(),
                             "name": att.name or "image",
                         },
                     )
@@ -245,7 +244,7 @@ class MailMessage(models.Model):
         return [
             {
                 "mimetype": att.mimetype,
-                "data": att.datas.decode("utf-8"),
+                "data": att.raw.to_base64(),
                 "name": att.name or "document.pdf",
             }
             for att in self._get_attachments_by_mimetype(PDF_MIMETYPES)
@@ -256,7 +255,7 @@ class MailMessage(models.Model):
         texts = []
         for att in self._get_attachments_by_mimetype(TEXT_MIMETYPES):
             try:
-                raw_data = base64.b64decode(att.datas)
+                raw_data = att.raw.content
                 content = raw_data.decode("utf-8")
                 texts.append(
                     {
@@ -274,13 +273,13 @@ class MailMessage(models.Model):
         audios = []
         for att in self._get_attachments_by_mimetype(AUDIO_MIMETYPES):
             try:
-                raw_bytes = base64.b64decode(att.datas)
+                raw_bytes = att.raw.content
                 audio_format = _detect_audio_format(raw_bytes)
                 if audio_format:
                     audios.append(
                         {
                             "format": audio_format,
-                            "data": att.datas.decode("utf-8"),
+                            "data": att.raw.to_base64(),
                             "name": att.name or "audio",
                         },
                     )

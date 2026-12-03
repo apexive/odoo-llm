@@ -84,7 +84,7 @@ class WebsiteToolMixin(models.AbstractModel):
         if website is None:
             website = self._get_current_website()
         Page = self.env["website.page"]
-        domain = website.website_domain()
+        domain = list(website.website_domain())
         if identifier.startswith("/"):
             page = Page.search(domain + [("url", "=", identifier)], limit=1)
         else:

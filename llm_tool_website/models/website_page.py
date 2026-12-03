@@ -41,7 +41,7 @@ class WebsiteToolPage(models.Model):
             Dictionary with matching pages
         """
         ws = self._resolve_website(website)
-        domain = ws.website_domain()
+        domain = list(ws.website_domain())
         if name:
             domain.append(("name", "ilike", name))
         if url:
@@ -59,7 +59,6 @@ class WebsiteToolPage(models.Model):
                     "url": page.url,
                     "is_published": page.is_published,
                     "website_indexed": page.website_indexed,
-                    "date_publish": str(page.date_publish) if page.date_publish else "",
                     "is_homepage": page.is_homepage,
                     "visibility": page.view_id.visibility or "public",
                     "header_overlay": page.header_overlay,
@@ -115,7 +114,6 @@ class WebsiteToolPage(models.Model):
         name: Optional[str] = None,
         url: Optional[str] = None,
         website_indexed: Optional[bool] = None,
-        date_publish: Optional[str] = None,
         header_visible: Optional[bool] = None,
         footer_visible: Optional[bool] = None,
         visibility: Optional[str] = None,
@@ -133,7 +131,6 @@ class WebsiteToolPage(models.Model):
             name: New page name
             url: New page URL (will be slugified)
             website_indexed: Whether search engines should index this page
-            date_publish: Scheduled publish date (YYYY-MM-DD HH:MM:SS)
             header_visible: Show website header on this page
             footer_visible: Show website footer on this page
             visibility: Page access: "public", "connected", "restricted_group",
@@ -156,8 +153,6 @@ class WebsiteToolPage(models.Model):
             vals["url"] = url
         if website_indexed is not None:
             vals["website_indexed"] = website_indexed
-        if date_publish is not None:
-            vals["date_publish"] = date_publish
         if header_visible is not None:
             vals["header_visible"] = header_visible
         if footer_visible is not None:
@@ -248,7 +243,7 @@ class WebsiteToolPage(models.Model):
         )
 
         new_page = self.env["website.page"].search(
-            ws.website_domain() + [("url", "=", new_url)], limit=1
+            list(ws.website_domain()) + [("url", "=", new_url)], limit=1
         )
 
         return {

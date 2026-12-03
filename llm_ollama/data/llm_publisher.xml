@@ -9,7 +9,7 @@
     >Ollama is an open source project that allows running large language models locally. It provides easy deployment and management of various open source models like Llama 2, Mistral, and more.</field>
         <field
       name="logo"
-      type="base64"
+      type="bytes"
       file="llm_ollama/static/description/ollama_logo.png"
     />
         <field name="meta">{

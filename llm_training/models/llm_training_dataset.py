@@ -161,7 +161,7 @@ class LLMTrainingDataset(models.Model):
                 continue
 
             # Ensure content ends with a newline before potentially adding the next file's content
-            content_bytes = attachment.raw
+            content_bytes = attachment.raw.content
             if not content_bytes.endswith(b"\n"):
                 content_bytes += b"\n"
             all_content_bytes.append(content_bytes)

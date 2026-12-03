@@ -1,12 +1,6 @@
 /** @odoo-module */
 
-import {
-  Component,
-  onMounted,
-  onWillUnmount,
-  useEffect,
-  useRef,
-} from "@odoo/owl";
+import { Component, signal, t, untrack, useEffect, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
@@ -27,59 +21,82 @@ export function formatJSON(value) {
 }
 
 /**
- * JSON Editor Field Component
+ * Normalize a raw field value into a JS object for the editor.
+ * @param {*} value - Raw record value (object, JSON string or falsy)
+ * @returns {Object} Parsed value
+ */
+function toEditorValue(value) {
+  if (!value) return {};
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value);
+    } catch (e) {
+      console.warn("Failed to parse JSON string:", e);
+      return {};
+    }
+  }
+  return value;
+}
+
+/**
+ * JSON Editor Field Component (Owl 3)
  */
 export class JsonEditorField extends Component {
+  static template = "web_json_editor.JsonEditorField";
+
+  props = useProps({
+    ...standardFieldProps,
+    nodeOptions: t.object().optional(),
+  });
+
+  editorRef = signal.ref();
+  _editor = signal(null);
+
   setup() {
-    this.editorRef = useRef("editor");
-    this.editor = null;
     // Track if user is currently editing
     this.isDirty = false;
 
-    onMounted(() => this.initEditor());
-    onWillUnmount(() => this.destroyEditor());
+    // Create the JSONEditor instance once the container element is rendered
+    // (it is not rendered in readonly mode), and destroy it on cleanup.
+    useEffect(() => {
+      const el = this.editorRef();
+      if (!el) return;
+      return untrack(() => {
+        const editor = new JSONEditor(el, this.buildOptions());
+        editor.set(toEditorValue(this.props.record.data[this.props.name]));
+        this._editor.set(editor);
+        return () => {
+          editor.destroy();
+          this._editor.set(null);
+        };
+      });
+    });
 
     // Update editor when field value changes (similar to useInputField hook)
     useEffect(() => {
-      // Get current value from record
-      let value = this.props.record.data[this.props.name];
-
-      // Only update if editor exists, user is not editing, and field is valid
-      if (
-        this.editor &&
-        !this.isDirty &&
-        !this.props.record.isFieldInvalid(this.props.name)
-      ) {
-        // Parse value if it's a string
-        if (!value) {
-          value = {};
-        } else if (typeof value === "string") {
-          try {
-            value = JSON.parse(value);
-          } catch (e) {
-            console.warn("Failed to parse JSON string:", e);
-            value = {};
-          }
-        }
-
+      const editor = this._editor();
+      const value = toEditorValue(this.props.record.data[this.props.name]);
+      const invalid = this.props.record.isFieldInvalid(this.props.name);
+      if (!editor || this.isDirty || invalid) return;
+      untrack(() => {
         // Only update if value actually changed
         try {
-          const currentValue = this.editor.get();
-          if (JSON.stringify(currentValue) !== JSON.stringify(value)) {
-            this.editor.set(value);
+          if (JSON.stringify(editor.get()) !== JSON.stringify(value)) {
+            editor.set(value);
           }
-        } catch (e) {
+        } catch {
           // If editor.get() fails, force set the new value
-          this.editor.set(value);
+          editor.set(value);
         }
-      }
+      });
     });
   }
 
-  initEditor() {
-    if (!this.editorRef.el) return;
+  get editor() {
+    return this._editor();
+  }
 
-    // Initialize JSONEditor with options
+  buildOptions() {
     const options = {
       mode: this.props.readonly ? "view" : "code",
       modes: ["code", "view"],
@@ -97,42 +114,22 @@ export class JsonEditorField extends Component {
       },
     };
 
+    const nodeOptions = this.props.nodeOptions || {};
     // Apply any additional options from nodeOptions
-    if (this.props.nodeOptions) {
-      const editorOptions = this.props.nodeOptions.editor_options || {};
-      Object.assign(options, editorOptions);
-    }
+    Object.assign(options, nodeOptions.editor_options || {});
 
     // Add schema for autocomplete if available
-    if (this.props.nodeOptions?.schema) {
+    if (nodeOptions.schema) {
       try {
         options.schema =
-          typeof this.props.nodeOptions.schema === "string"
-            ? JSON.parse(this.props.nodeOptions.schema)
-            : this.props.nodeOptions.schema;
+          typeof nodeOptions.schema === "string"
+            ? JSON.parse(nodeOptions.schema)
+            : nodeOptions.schema;
       } catch (e) {
         console.warn("Invalid JSON schema:", e);
       }
     }
-
-    // Create editor instance
-    this.editor = new JSONEditor(this.editorRef.el, options);
-
-    // Set initial value - use record.data like Odoo's standard fields
-    let value = this.props.record.data[this.props.name];
-
-    if (!value) {
-      value = {};
-    } else if (typeof value === "string") {
-      try {
-        value = JSON.parse(value);
-      } catch (e) {
-        console.warn("Failed to parse JSON string:", e);
-        value = {};
-      }
-    }
-
-    this.editor.set(value);
+    return options;
   }
 
   /**
@@ -147,7 +144,7 @@ export class JsonEditorField extends Component {
       try {
         // Try to parse if it's a JSON string
         return formatJSON(JSON.parse(value));
-      } catch (e) {
+      } catch {
         return value;
       }
     }
@@ -159,8 +156,14 @@ export class JsonEditorField extends Component {
    * Handle changes from the JSON editor
    */
   onEditorChange() {
-    // Get value from JSONEditor as a JavaScript object
-    const jsonValue = this.editor.get();
+    let jsonValue;
+    try {
+      // Get value from JSONEditor as a JavaScript object
+      jsonValue = this.editor.get();
+    } catch {
+      // Invalid JSON while typing: keep the editor dirty, don't update the record
+      return;
+    }
 
     // Handle different field types
     if (this.props.record.fields[this.props.name].type === "json") {
@@ -168,31 +171,13 @@ export class JsonEditorField extends Component {
       this.props.record.update({ [this.props.name]: jsonValue });
     } else {
       // For text and char fields, convert to a JSON string
-      const stringValue = JSON.stringify(jsonValue);
-      this.props.record.update({ [this.props.name]: stringValue });
+      this.props.record.update({ [this.props.name]: JSON.stringify(jsonValue) });
     }
 
     // Reset dirty flag after update
     this.isDirty = false;
   }
-
-  /**
-   * Clean up the editor when component is unmounted
-   */
-  destroyEditor() {
-    if (this.editor) {
-      this.editor.destroy();
-      this.editor = null;
-    }
-  }
 }
-
-JsonEditorField.template = "web_json_editor.JsonEditorField";
-JsonEditorField.props = {
-  ...standardFieldProps,
-  readonly: { type: Boolean, optional: true },
-  nodeOptions: { type: Object, optional: true },
-};
 
 // Register the field widget.
 registry.category("fields").add("json_editor", {

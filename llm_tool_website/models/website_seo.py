@@ -130,7 +130,7 @@ class WebsiteToolSeo(models.Model):
             Dictionary with pages needing SEO attention
         """
         ws = self._resolve_website(website)
-        domain = ws.website_domain() + [("is_published", "=", True)]
+        domain = list(ws.website_domain()) + [("is_published", "=", True)]
         pages = self.env["website.page"].search(domain, order="url")
 
         issues = []

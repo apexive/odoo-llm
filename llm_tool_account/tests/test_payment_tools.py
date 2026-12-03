@@ -95,7 +95,8 @@ class TestPaymentTools(TransactionCase):
 
         self.assertIn("payment_id", result)
         self.assertEqual(result["amount"], 500.0)
-        self.assertEqual(result["state"], "posted")
+        # Odoo 20: payments have no "posted" state; action_post() sets "paid"
+        self.assertEqual(result["state"], "paid")
 
     def test_register_payment_missing_params(self):
         """Test that missing required params raises error"""

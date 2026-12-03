@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_llm_account_tools,llm.account.tools,llm.tool,account.group_account_user,r,"[('category', '=', 'general')]"

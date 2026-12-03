@@ -22,7 +22,7 @@ class TestMediaTools(TransactionCase):
             {
                 "name": "llm_test_image.png",
                 "type": "binary",
-                "datas": base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100),
+                "raw": b"\x89PNG\r\n\x1a\n" + b"\x00" * 100,
                 "mimetype": "image/png",
                 "public": True,
                 "res_model": "ir.ui.view",
@@ -100,7 +100,7 @@ class TestMediaTools(TransactionCase):
             {
                 "name": "to_delete.png",
                 "type": "binary",
-                "datas": base64.b64encode(b"\x89PNG\r\n\x1a\n"),
+                "raw": b"\x89PNG\r\n\x1a\n",
                 "mimetype": "image/png",
                 "public": True,
                 "website_id": self.website.id,

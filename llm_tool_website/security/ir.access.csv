@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_llm_website_tools,llm.website.tools,llm.tool,website.group_website_designer,r,"[('category', '=', 'general')]"
+access_website_tool_media,website.tool.media,website.tool.media,website.group_website_designer,r,
+access_website_tool_content,website.tool.content,website.tool.content,website.group_website_designer,r,

@@ -83,8 +83,14 @@ class AccountPeriod(models.Model):
             "fiscalyear_lock_date": str(company.fiscalyear_lock_date)
             if company.fiscalyear_lock_date
             else None,
-            "period_lock_date": str(company.period_lock_date)
-            if company.period_lock_date
+            "sale_lock_date": str(company.sale_lock_date)
+            if company.sale_lock_date
+            else None,
+            "purchase_lock_date": str(company.purchase_lock_date)
+            if company.purchase_lock_date
+            else None,
+            "hard_lock_date": str(company.hard_lock_date)
+            if company.hard_lock_date
             else None,
             "tax_lock_date": str(company.tax_lock_date)
             if company.tax_lock_date
@@ -142,7 +148,8 @@ class AccountPeriod(models.Model):
             lock_date: Lock date in YYYY-MM-DD format
             lock_type: Type of lock:
                        "all_users" - Lock for everyone (fiscalyear_lock_date)
-                       "non_advisers" - Lock for non-advisers (period_lock_date)
+                       "sales" - Lock sales entries (sale_lock_date)
+                       "purchases" - Lock purchase entries (purchase_lock_date)
                        "tax" - Tax return lock (tax_lock_date)
 
         Returns:
@@ -152,7 +159,8 @@ class AccountPeriod(models.Model):
 
         lock_field_map = {
             "all_users": "fiscalyear_lock_date",
-            "non_advisers": "period_lock_date",
+            "sales": "sale_lock_date",
+            "purchases": "purchase_lock_date",
             "tax": "tax_lock_date",
         }
 
@@ -174,8 +182,14 @@ class AccountPeriod(models.Model):
                 "fiscalyear_lock_date": str(company.fiscalyear_lock_date)
                 if company.fiscalyear_lock_date
                 else None,
-                "period_lock_date": str(company.period_lock_date)
-                if company.period_lock_date
+                "sale_lock_date": str(company.sale_lock_date)
+                if company.sale_lock_date
+                else None,
+                "purchase_lock_date": str(company.purchase_lock_date)
+                if company.purchase_lock_date
+                else None,
+                "hard_lock_date": str(company.hard_lock_date)
+                if company.hard_lock_date
                 else None,
                 "tax_lock_date": str(company.tax_lock_date)
                 if company.tax_lock_date
