@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- Patch Composer send button template to add stop button for LLM threads -->
+    <t
+    t-name="mail.Composer.sendButton"
+    t-inherit="mail.Composer.sendButton"
+    t-inherit-mode="extension"
+  >
+        <!-- Show normal send button when not streaming (applied first: the stop
+             button below also has the o-mail-Composer-send class) -->
+        <xpath
+      expr="//button[hasclass('o-mail-Composer-send')]"
+      position="attributes"
+    >
+            <attribute name="t-if">!this.showStop</attribute>
+        </xpath>
+        <!-- Show stop button when streaming (LLM threads only) -->
+        <xpath
+      expr="//button[hasclass('o-mail-Composer-send')]"
+      position="before"
+    >
+            <button
+        t-if="this.showStop"
+        class="o-mail-Composer-send o-llm-Composer-stop btn btn-danger"
+        t-att-class="{
+                    'btn-sm': this.extended,
+                    'rounded-circle p-0': !this.extended,
+                    'me-2': this.env.inDiscussApp,
+                    'border-start-0': this.env.inDiscussApp and !this.props.composer.message,
+                    'border-0': this.props.composer.message,
+                }"
+        t-on-click="this.stopStreaming"
+        aria-label="Stop generation"
+      >
+                <i class="oi oi-fw oi-lg" data-icon="stop" />
+            </button>
+        </xpath>
+    </t>
+</templates>

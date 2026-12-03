@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="llm_thread.LLMToolMessage">
+        <div class="o_llm_tool_result">
+            <!-- Tool Header -->
+            <div
+        class="o_llm_tool_result_header d-flex align-items-center mb-2"
+      >
+                <i
+          t-attf-class="oi me-2 {{ this.statusIconClass }}"
+          t-att-data-icon="this.statusIconName"
+        />
+                <strong class="me-2">
+                    Tool: <t t-out="this.toolName" />
+                </strong>
+                <span class="text-muted small">
+                    (ID: <t t-out="this.toolCallId" />)
+                </span>
+                <span
+          t-if="this.status !== 'completed' and this.status !== 'error'"
+          class="badge bg-secondary ms-2"
+        >
+                    <t t-out="this.status" />
+                </span>
+            </div>
+
+            <!-- Arguments Section -->
+            <div class="o_llm_tool_result_section mb-2">
+                <div class="d-flex align-items-center">
+                    <button
+            class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
+            t-on-click="this.toggleArgs"
+            type="button"
+          >
+                        <i
+              class="oi me-1"
+              t-att-data-icon="this.state.showArgs ? 'expand_more' : 'chevron_right'"
+            />
+                        <strong class="small">Arguments</strong>
+                    </button>
+                </div>
+                <div t-if="this.state.showArgs" class="o_llm_tool_result_args mt-2">
+                    <pre class="bg-light p-2 rounded small overflow-auto"><code
+              t-out="this.argumentsFormatted"
+            /></pre>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="o_llm_tool_result_section">
+                <div class="d-flex align-items-center">
+                    <button
+            class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
+            t-on-click="this.toggleResult"
+            type="button"
+          >
+                        <i
+              class="oi me-1"
+              t-att-data-icon="this.state.showResult ? 'expand_more' : 'chevron_right'"
+            />
+                        <strong class="small">
+                            <t t-if="this.isError">Error</t>
+                            <t t-else="">Result</t>
+                        </strong>
+                    </button>
+                </div>
+                <div
+          t-if="this.state.showResult"
+          class="o_llm_tool_result_content mt-2"
+        >
+                    <pre
+            t-if="this.isError"
+            class="bg-danger-subtle border border-danger text-danger p-2 rounded small overflow-auto"
+          >
+                        <code t-out="this.resultFormatted" />
+                    </pre>
+                    <pre
+            t-else=""
+            class="bg-light border p-2 rounded small overflow-auto"
+          >
+                        <code t-out="this.resultFormatted" />
+                    </pre>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

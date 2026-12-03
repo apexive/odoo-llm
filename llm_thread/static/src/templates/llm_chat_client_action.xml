@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates>
+    <t t-name="llm_thread.LLMChatClientAction">
+        <div class="o-llm-ChatClientAction h-100 d-flex flex-column">
+            <LLMChatContainer />
+        </div>
+    </t>
+</templates>

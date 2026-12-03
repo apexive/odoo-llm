@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="llm_thread.LLMRelatedRecord">
+        <div class="o_LLMRelatedRecord">
+            <!-- When record is linked -->
+            <t t-if="this.hasRelatedRecord">
+                <div class="btn-group" role="group">
+                    <!-- Open Record Button -->
+                    <button
+            class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-2 py-1"
+            t-on-click="this.openRelatedRecord"
+            t-att-title="'Open ' + this.props.thread.res_model + ' #' + this.props.thread.res_id"
+            style="height: 32px;"
+            t-att-disabled="this.state.isLoading"
+          >
+                        <i
+              t-if="!this.state.isLoading"
+              class="oi text-primary"
+              t-att-data-icon="this.getRecordIcon()"
+              aria-hidden="true"
+            />
+                        <i
+              t-if="this.state.isLoading"
+              class="oi oi-spin text-muted" data-icon="progress_activity"
+              aria-hidden="true"
+            />
+                        <span
+              t-if="!this.isSmall"
+              class="text-truncate small"
+              style="max-width: 150px;"
+            >
+                            <t t-if="this.state.relatedRecordDisplayName">
+                                <t t-out="this.state.relatedRecordDisplayName" />
+                            </t>
+                            <t t-elif="this.state.isLoading">
+                                Loading...
+                            </t>
+                            <t t-else="">
+                                <t t-out="this.props.thread.res_model" /> #<t
+                  t-out="this.props.thread.res_id"
+                />
+                            </t>
+                        </span>
+                    </button>
+
+                    <!-- Unlink Button (Desktop only) -->
+                    <button
+            t-if="!this.isSmall"
+            class="btn btn-sm btn-outline-danger px-2 py-1"
+            t-on-click="this.unlinkRecord"
+            title="Unlink this record from the chat"
+            style="height: 32px;"
+          >
+                        <i class="oi" data-icon="link_off" aria-hidden="true" />
+                    </button>
+
+                    <!-- Mobile: Show unlink option in dropdown -->
+                    <div t-if="this.isSmall" class="dropdown">
+                        <button
+              class="btn btn-sm btn-outline-secondary dropdown-toggle-split px-2 py-1"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              style="height: 32px;"
+              title="Record options"
+            >
+                            <i class="oi" data-icon="arrow_drop_down" aria-hidden="true" />
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a
+                  class="dropdown-item"
+                  href="#"
+                  t-on-click.prevent="this.unlinkRecord"
+                >
+                                    <i class="oi me-2 text-warning" data-icon="link_off" />
+                                    Unlink Record
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </t>
+
+            <!-- When no record linked -->
+            <t t-else="">
+                <button
+          class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-2 py-1"
+          t-on-click="this.openRecordPicker"
+          title="Link to a record"
+          style="height: 32px;"
+        >
+                    <i class="oi text-muted" data-icon="add" aria-hidden="true" />
+                    <span t-if="!this.isSmall" class="text-muted small">Link</span>
+                </button>
+            </t>
+        </div>
+    </t>
+</templates>

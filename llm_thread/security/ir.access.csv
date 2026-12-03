@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+llm_thread_rule_personal,LLM Threads: users manage their own chats,llm.thread,base.group_user,cru,"[('user_id', '=', user.id)]"
+llm_thread_rule_manager,LLM Threads: managers manage all chats,llm.thread,llm.group_llm_manager,crud,

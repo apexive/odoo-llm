@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="llm_thread.LLMThreadHeader">
+        <!-- Desktop Header: Only rendered when !isSmall in container -->
+        <div
+      t-if="this.hasActiveThread"
+      class="o-llm-thread-header d-flex align-items-center p-3 border-bottom"
+    >
+            <!-- Thread Name Section -->
+            <div class="flex-grow-1 d-flex align-items-center me-3">
+                <t t-if="!this.state.isEditingName">
+                    <h5
+            class="mb-0 cursor-pointer"
+            t-on-click="this.startEditingName"
+            title="Click to edit"
+          >
+                        <t t-out="this.activeThread.name" />
+                        <i class="oi ms-2 text-muted small" data-icon="edit" />
+                    </h5>
+                </t>
+                <t t-else="">
+                    <div class="d-flex align-items-center">
+                        <input
+              type="text"
+              class="form-control me-2"
+              t-att-value="this.state.pendingName"
+              t-on-input="this.onNameInput"
+              t-on-keydown="this.onNameInputKeydown"
+              t-ref="this.nameInputRef"
+              placeholder="Thread name..."
+              t-att-disabled="this.state.isLoadingUpdate"
+            />
+                        <button
+              class="btn btn-sm btn-primary me-1"
+              t-on-click="this.saveThreadName"
+              t-att-disabled="this.state.isLoadingUpdate"
+              title="Save"
+            >
+                            <i class="oi" data-icon="check" />
+                        </button>
+                        <button
+              class="btn btn-sm btn-secondary"
+              t-on-click="this.cancelEditingName"
+              t-att-disabled="this.state.isLoadingUpdate"
+              title="Cancel"
+            >
+                            <i class="oi" data-icon="close" />
+                        </button>
+                    </div>
+                </t>
+            </div>
+
+            <!-- Related Record Component -->
+            <div class="me-2 flex-shrink-0">
+                <LLMRelatedRecord thread="this.activeThread" />
+            </div>
+
+            <!-- Dropdowns Section -->
+            <div class="d-flex align-items-center gap-2">
+                <!-- Loading Indicator -->
+                <t t-if="this.state.isLoadingUpdate">
+                    <i class="oi oi-spin text-muted" data-icon="progress_activity" />
+                </t>
+
+                <!-- Provider Dropdown -->
+                <Dropdown>
+                    <button
+            class="btn btn-sm btn-outline-secondary dropdown-toggle"
+          >
+                        <i class="oi me-1" data-icon="cloud" />
+                        <span
+              t-if="this.currentProvider"
+              t-out="this.currentProvider.name"
+            />
+                        <span t-else="">Select Provider</span>
+                    </button>
+                    <t t-set-slot="content">
+                        <t
+              t-foreach="this.availableProviders"
+              t-as="provider"
+              t-key="provider.id"
+            >
+                            <DropdownItem
+                onSelected="() => this.selectProvider(provider)"
+                class="{'active': this.currentProvider?.id === provider.id}"
+              >
+                                <span t-out="provider.name" />
+                            </DropdownItem>
+                        </t>
+                        <div
+              t-if="this.availableProviders.length === 0"
+              class="dropdown-item-text text-muted"
+            >
+                            No providers available
+                        </div>
+                    </t>
+                </Dropdown>
+
+                <!-- Model Dropdown -->
+                <Dropdown t-if="this.currentProvider">
+                    <button
+            class="btn btn-sm btn-outline-secondary dropdown-toggle"
+          >
+                        <i class="oi me-1" data-icon="deployed_code" />
+                        <span t-if="this.currentModel" t-out="this.currentModel.name" />
+                        <span t-else="">Select Model</span>
+                    </button>
+                    <t t-set-slot="content">
+                        <!-- Search Input -->
+                        <div class="px-3 py-2">
+                            <div class="input-group input-group-sm">
+                                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Search models..."
+                  t-att-value="this.state.modelSearchQuery"
+                  t-on-input="this.onModelSearchInput"
+                />
+                                <button
+                  t-if="this.state.modelSearchQuery"
+                  class="btn btn-outline-secondary"
+                  t-on-click="this.clearModelSearch"
+                >
+                                    <i class="oi" data-icon="close" />
+                                </button>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider" />
+
+                        <!-- Model List -->
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <t
+                t-foreach="this.availableModels"
+                t-as="model"
+                t-key="model.id"
+              >
+                                <DropdownItem
+                  onSelected="() => this.selectModel(model)"
+                  class="{'active': this.currentModel?.id === model.id}"
+                >
+                                    <div
+                    class="d-flex justify-content-between align-items-center"
+                  >
+                                        <span t-out="model.name" />
+                                        <t t-if="model.is_default">
+                                            <span
+                        class="badge bg-primary ms-2"
+                      >Default</span>
+                                        </t>
+                                    </div>
+                                </DropdownItem>
+                            </t>
+                            <div
+                t-if="this.availableModels.length === 0"
+                class="dropdown-item-text text-muted"
+              >
+                                <t t-if="this.state.modelSearchQuery">
+                                    No models found matching "<t
+                    t-out="this.state.modelSearchQuery"
+                  />"
+                                </t>
+                                <t t-else="">
+                                    No models available for this provider
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </Dropdown>
+
+                <!-- Tools Dropdown -->
+                <Dropdown t-if="this.availableTools.length > 0">
+                    <button
+            class="btn btn-sm btn-outline-secondary dropdown-toggle"
+          >
+                        <i class="oi me-1" data-icon="build" />
+                        Tools
+                        <t t-if="this.currentTools.length > 0">
+                            (<t t-out="this.currentTools.length" />)
+                        </t>
+                    </button>
+                    <t t-set-slot="content">
+                        <div
+              style="max-height: 300px; overflow-y: auto; min-width: 250px;"
+            >
+                            <t
+                t-foreach="this.availableTools"
+                t-as="tool"
+                t-key="tool.id"
+              >
+                                <div class="dropdown-item">
+                                    <div class="form-check">
+                                        <input
+                      type="checkbox"
+                      class="form-check-input"
+                      t-att-id="'tool_' + tool.id"
+                      t-att-checked="this.isToolSelected(tool)"
+                      t-att-disabled="this.state.isLoadingUpdate"
+                      t-on-change="() => this.toggleTool(tool)"
+                    />
+                                        <label
+                      class="form-check-label w-100"
+                      t-att-for="'tool_' + tool.id"
+                      t-att-class="{'text-muted': this.state.isLoadingUpdate}"
+                    >
+                                            <span t-out="tool.name" />
+                                        </label>
+                                    </div>
+                                </div>
+                            </t>
+                            <div
+                t-if="this.availableTools.length === 0"
+                class="dropdown-item-text text-muted"
+              >
+                                No tools available
+                            </div>
+                        </div>
+                    </t>
+                </Dropdown>
+            </div>
+        </div>
+    </t>
+</templates>

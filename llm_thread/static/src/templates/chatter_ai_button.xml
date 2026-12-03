@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates>
+    <!--
+    Extend Chatter to add AI Chat button and inline AI chat mode
+    IMPORTANT: Conditionally replaces chatter content with LLM chat interface
+
+    Odoo 20: instead of copying the whole chatter content (which changes between
+    versions), the original content is kept and only hidden while the AI chat is
+    active.
+    -->
+    <t
+    t-name="llm_thread.ChatterAIExtension"
+    t-inherit="mail.Chatter"
+    t-inherit-mode="extension"
+  >
+        <!-- Add AI button before the spacer in the left buttons section -->
+        <xpath
+      expr="//span[hasclass('o-mail-Chatter-topbarGrow')]"
+      position="before"
+    >
+            <!-- Toggle AI Chat button -->
+            <button
+        t-if="this.shouldShowAIButton"
+        class="o-mail-Chatter-aiChat btn text-nowrap ms-1 me-1"
+        t-att-class="{
+            'btn-primary': this.state.isChattingWithLLM,
+            'btn-secondary': !this.state.isChattingWithLLM,
+        }"
+        type="button"
+        t-on-click="this.onAIChatClick"
+        t-att-title="this.state.isChattingWithLLM ? 'Exit AI Chat' : 'Start AI Chat'"
+      >
+                <i class="oi me-1" data-icon="lightbulb" role="img" aria-label="AI Chat" />
+                <span
+          class="d-none d-sm-inline"
+          t-out="this.state.isChattingWithLLM ? 'Exit AI' : 'AI'"
+        />
+            </button>
+        </xpath>
+
+        <!-- AI Chat Mode: Show LLM chat interface with filtered conversation list -->
+        <xpath
+      expr="//div[hasclass('o-mail-Chatter-content')]"
+      position="before"
+    >
+            <div
+        t-if="this.state.isChattingWithLLM"
+        class="o-mail-Chatter-content o-llm-Chatter-content d-flex flex-column flex-grow-1 bg-inherit"
+      >
+                <LLMChatContainer
+          recordModel="this.threadModel()"
+          recordId="this.threadId()"
+        />
+            </div>
+        </xpath>
+
+        <!-- Normal Mode: original chatter content, hidden while chatting with AI -->
+        <xpath
+      expr="//div[hasclass('o-mail-Chatter-content')][not(hasclass('o-llm-Chatter-content'))]"
+      position="attributes"
+    >
+            <attribute name="t-if">!this.state.isChattingWithLLM</attribute>
+        </xpath>
+    </t>
+</templates>
