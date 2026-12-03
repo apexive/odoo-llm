@@ -493,8 +493,10 @@ export const llmStoreService = {
       },
     });
 
-    // Load LLM data (providers, models, tools and the user's threads)
-    llmStore.initialize();
+    // Load LLM data (providers, models, tools and the user's threads).
+    // Deferred to a microtask so that patches of this service (which extend
+    // getDataLoaders() after super.start()) are applied before loading.
+    queueMicrotask(() => llmStore.initialize());
 
     return llmStore;
   },

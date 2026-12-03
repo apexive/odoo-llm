@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- Extend LLMChatContainer to add media generation form for generation models -->
+    <t
+    t-name="llm_thread.LLMChatContainer"
+    t-inherit="llm_thread.LLMChatContainer"
+    t-inherit-mode="extension"
+  >
+        <!-- Show the media generation form instead of the composer for generation models -->
+        <xpath expr="//div[hasclass('o-llm-composer-area')]/Composer" position="before">
+            <!-- Media Generation Form - Show for generation models -->
+            <div
+        t-if="this.isMediaGenerationModel(this.activeThread)"
+        class="card border shadow-sm o-llm-media-card"
+      >
+                <div
+          class="card-header bg-light d-flex justify-content-between align-items-center py-2"
+        >
+                    <h6 class="m-0 d-flex align-items-center">
+                        <i class="oi me-2 text-primary" data-icon="image" />
+                        <span>Media Generation</span>
+                    </h6>
+                </div>
+                <div class="card-body p-0 overflow-auto" style="max-height: 55vh;">
+                    <LLMMediaForm
+            t-key="this.activeThread.id"
+            threadId="this.activeThread.id"
+          />
+                </div>
+            </div>
+        </xpath>
+
+        <!-- Standard Composer - Show for chat models -->
+        <xpath expr="//div[hasclass('o-llm-composer-area')]/Composer" position="attributes">
+            <attribute
+        name="t-if"
+      >this.threadComposer and !this.isMediaGenerationModel(this.activeThread)</attribute>
+        </xpath>
+    </t>
+</templates>

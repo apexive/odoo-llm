@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_llm_assistant_user,llm.assistant.user,llm.assistant,base.group_user,r,
+access_llm_assistant_manager,llm.assistant.manager,llm.assistant,llm.group_llm_manager,crud,
+access_llm_prompt_user,llm.prompt.user,llm.prompt,base.group_user,r,
+access_llm_prompt_manager,llm.prompt.manager,llm.prompt,llm.group_llm_manager,crud,
+access_llm_prompt_tag_user,llm.prompt.tag.user,llm.prompt.tag,base.group_user,r,
+access_llm_prompt_tag_manager,llm.prompt.tag.manager,llm.prompt.tag,llm.group_llm_manager,crud,
+access_llm_prompt_category_user,llm.prompt.category.user,llm.prompt.category,base.group_user,r,
+access_llm_prompt_category_manager,llm.prompt.category.manager,llm.prompt.category,llm.group_llm_manager,crud,
+access_llm_prompt_test_user,llm.prompt.test.user,llm.prompt.test,base.group_user,crud,
+access_llm_thread_mock_user,llm.thread.mock.user,llm.thread.mock,base.group_user,crud,

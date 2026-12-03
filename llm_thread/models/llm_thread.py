@@ -680,7 +680,7 @@ class LLMThread(models.Model):
     def _unlink_llm_thread(self):
         unlink_ids = [record.id for record in self]
         self.env["bus.bus"]._sendone(
-            self.env.user.partner_id,
+            self.env.user,
             "llm.thread/delete",
             {"ids": unlink_ids},
         )

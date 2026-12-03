@@ -107,7 +107,7 @@ class LLMThreadController(http.Controller):
             ]
         return Response(
             self._llm_thread_generate(
-                request.cr.dbname,
+                request.env.cr.dbname,
                 request.env,
                 thread_id,
                 message,

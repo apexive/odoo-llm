@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="llm_thread.LLMMediaForm">
+        <div class="o_LLMMediaForm p-3 border rounded bg-light">
+            <form t-on-submit.prevent="this.onSubmit">
+                <div
+          class="d-flex justify-content-between align-items-center mb-3"
+        >
+                    <div>
+                        <h5 class="mt-0 mb-0">Generate Media</h5>
+                        <small
+              class="text-muted d-inline-flex align-items-center"
+              t-if="!this.state.isLoading"
+            >
+                            <i class="oi me-1" data-icon="info" />
+                            Schema source: <t t-out="this.schemaSource.name" />
+                            <span
+                t-if="this.schemaSource.type === 'prompt'"
+                class="badge bg-secondary ms-1"
+              >Prompt</span>
+                            <span
+                t-elif="this.schemaSource.type === 'model'"
+                class="badge bg-secondary ms-1"
+              >Model</span>
+                            <span
+                t-elif="this.schemaSource.type === 'none'"
+                class="badge bg-warning ms-1"
+              >None</span>
+                        </small>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button
+              type="button"
+              class="btn"
+              t-att-class="this.state.inputMode === 'form' ? 'btn-primary' : 'btn-outline-secondary'"
+              t-on-click="() => this.toggleInputMode()"
+            >
+                            <i class="oi me-1" data-icon="list_alt" /> Form
+                        </button>
+                        <button
+              type="button"
+              class="btn"
+              t-att-class="this.state.inputMode === 'json' ? 'btn-primary' : 'btn-outline-secondary'"
+              t-on-click="() => this.toggleInputMode()"
+            >
+                            <i class="oi me-1" data-icon="code" /> JSON
+                        </button>
+                    </div>
+                </div>
+
+                <t t-if="this.state.isLoading">
+                    <div class="alert alert-info" role="alert">
+                        <i
+              class="oi oi-spin me-1" data-icon="progress_activity"
+            /> Loading configuration and schema...
+                    </div>
+                </t>
+
+                <t t-if="this.state.error">
+                    <div class="alert alert-danger" role="alert">
+                        <t t-out="this.state.error" />
+                    </div>
+                </t>
+
+                <!-- Template Preview Section -->
+                <div class="mb-3">
+                    <button
+            type="button"
+            class="btn btn-outline-info btn-sm"
+            t-on-click="() => this.toggleTemplatePreview()"
+            t-att-disabled="this.state.isLoadingPreview ? 'disabled' : null"
+          >
+                        <i
+              t-if="this.state.isLoadingPreview"
+              class="oi oi-spin me-1" data-icon="progress_activity"
+            />
+                        <i t-else="" class="oi me-1" data-icon="visibility" />
+                        <t
+              t-if="!this.state.showTemplatePreview"
+            >Show Rendered Template</t>
+                        <t t-else="">Hide Rendered Template</t>
+                    </button>
+                </div>
+
+                <div t-if="this.state.showTemplatePreview" class="mb-3">
+                    <div class="card border-info">
+                        <div class="card-header bg-info text-white">
+                            <small><i
+                  class="oi me-1" data-icon="info"
+                />This shows the final rendered template/prompt that will be sent to the model</small>
+                        </div>
+                        <div class="card-body p-2">
+                            <t t-if="this.state.isLoadingPreview">
+                                <div class="text-center text-muted">
+                                    <i
+                    class="oi oi-spin me-1" data-icon="progress_activity"
+                  /> Loading template preview...
+                                </div>
+                            </t>
+                            <t t-elif="this.state.templatePreviewContent">
+                                <pre
+                  class="bg-light p-2 rounded small mb-0"
+                  style="max-height: 400px; overflow-y: auto;"
+                ><t t-out="this.formattedTemplatePreview" /></pre>
+                            </t>
+                            <t t-else="">
+                                <div
+                  class="text-muted small"
+                >No template preview available</div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form View -->
+                <div t-if="this.state.inputMode === 'form' and !this.state.isLoading">
+                    <!-- Show assistant defaults info if available -->
+                    <div
+            t-if="this.assistantDefaultKeys.length > 0"
+            class="alert alert-info small mb-3"
+          >
+                        <i class="oi me-1" data-icon="lightbulb" />
+                        <strong>Assistant defaults applied:</strong>
+                        <span
+              t-out="this.assistantDefaultKeys.join(', ')"
+            />
+                    </div>
+
+                    <!-- Show warning if no schema is available -->
+                    <div
+            t-if="this.schemaSource.type === 'none'"
+            class="alert alert-warning small mb-3"
+          >
+                        <i class="oi me-1" data-icon="warning" />
+                        <strong>No input schema available.</strong>
+                        Please select a prompt with defined arguments or ensure your model has an input schema configured.
+                    </div>
+
+                    <!-- Attachment Upload Section -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="oi me-1" data-icon="attach_file" />
+                            Attachments
+                            <small
+                class="text-muted"
+              >(Optional - for image-to-image generation)</small>
+                        </label>
+                        <div class="attachment-upload-section">
+                            <input
+                type="file"
+                class="form-control"
+                multiple="true"
+                accept="image/*,application/pdf,.txt,.doc,.docx"
+                t-on-change="this.onAttachmentChange"
+                t-ref="this.attachmentInputRef"
+              />
+                            <div
+                t-if="this.state.attachments.length > 0"
+                class="mt-2"
+              >
+                                <div class="uploaded-attachments">
+                                    <t
+                    t-foreach="this.state.attachments"
+                    t-as="attachment"
+                    t-key="attachment.id || attachment.name"
+                  >
+                                        <div
+                      class="d-flex align-items-center justify-content-between border rounded p-2 mb-1"
+                    >
+                                            <div
+                        class="d-flex align-items-center"
+                      >
+                                                <i
+                          class="oi me-2 text-muted" data-icon="description"
+                        />
+                                                <span
+                          class="small"
+                          t-out="attachment.name"
+                        />
+                                                <span
+                          t-if="attachment.size"
+                          class="text-muted small ms-2"
+                        >
+                                                    (<t
+                            t-out="this.formatFileSize(attachment.size)"
+                          />)
+                                                </span>
+                                            </div>
+                                            <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        t-on-click="() => this.removeAttachment(attachment)"
+                      >
+                                                <i class="oi" data-icon="close" />
+                                            </button>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <LLMFormFieldsView
+            state="this.state"
+            inputSchema="this.inputSchema"
+            formFields="this.formFields"
+            requiredFields="this.requiredFields"
+            optionalFields="this.optionalFields"
+            onInputChange="(fieldName, event) => this.onInputChange(fieldName, event)"
+            toggleAdvancedSettings="() => this.toggleAdvancedSettings()"
+          />
+                </div>
+
+                <!-- JSON Editor View -->
+                <div t-if="this.state.inputMode === 'json' and !this.state.isLoading">
+                    <JsonEditorComponent
+            value="this.state.formValues"
+            onChange.bind="this.onJsonEditorChange"
+            onValidationError.bind="this.onJsonValidationError"
+            onError.bind="this.onJsonEditorError"
+            schema="this.inputSchema"
+            height="'300px'"
+            mode="'code'"
+            modes="['code']"
+            allowSchemaSuggestions="true"
+          />
+                    <div
+            t-if="this.state.jsonEditorError"
+            class="alert alert-danger mt-2 small p-2"
+            role="alert"
+          >
+                        <i class="oi me-1" data-icon="warning" /> <t
+              t-out="this.state.jsonEditorError"
+            />
+                    </div>
+                    <div
+            t-if="this.schemaSource.type === 'none'"
+            class="alert alert-info mt-2 small p-2"
+            role="alert"
+          >
+                        <i
+              class="oi me-1" data-icon="info"
+            /> Autocomplete is not available as no schema is defined for this model.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button
+            type="submit"
+            class="btn btn-primary"
+            t-att-disabled="(this.state.isLoading or this.isStreaming() or (this.state.inputMode === 'json' and !this.state.isJsonValid)) ? 'disabled' : null"
+          >
+                        <i
+              t-if="this.state.isLoading"
+              class="oi oi-spin me-1" data-icon="progress_activity"
+            />
+                        <t t-if="!this.isStreaming()">Generate</t>
+                        <t t-else="">Processing...</t>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </t>
+</templates>

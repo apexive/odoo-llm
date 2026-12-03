@@ -193,7 +193,7 @@ class LLMProvider(models.Model):
         }
 
         # Fetch models from provider
-        model_to_fetch = self._context.get("default_model_to_fetch")
+        model_to_fetch = self.env.context.get("default_model_to_fetch")
         if model_to_fetch:
             models_data = self.list_models(model_id=model_to_fetch)
         else:

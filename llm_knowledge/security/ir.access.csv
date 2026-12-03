@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_llm_resource_user,llm.resource.user,llm.resource,base.group_user,r,
+access_llm_resource_manager,llm.resource.manager,llm.resource,llm.group_llm_manager,crud,
+access_llm_knowledge_chunk_user,llm.knowledge.chunk.user,llm.knowledge.chunk,base.group_user,r,
+access_llm_knowledge_chunk_manager,llm.knowledge.chunk.manager,llm.knowledge.chunk,llm.group_llm_manager,crud,
+access_llm_knowledge_collection_user,llm.knowledge.collection.user,llm.knowledge.collection,base.group_user,r,
+access_llm_knowledge_collection_manager,llm.knowledge.collection.manager,llm.knowledge.collection,llm.group_llm_manager,crud,
+access_llm_knowledge_domain_user,llm.knowledge.domain.user,llm.knowledge.domain,base.group_user,r,
+access_llm_knowledge_domain_manager,llm.knowledge.domain.manager,llm.knowledge.domain,llm.group_llm_manager,crud,
+access_llm_create_rag_resource_wizard_manager,llm.create.rag.resource.wizard.manager,llm.create.rag.resource.wizard,llm.group_llm_manager,crud,
+access_llm_upload_resource_wizard_manager,llm.upload.resource.wizard.manager,llm.upload.resource.wizard,llm.group_llm_manager,crud,

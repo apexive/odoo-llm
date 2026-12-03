@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- Extension of the main Message template to handle generation messages -->
+    <t
+    t-name="mail.Message"
+    t-inherit="mail.Message"
+    t-inherit-mode="extension"
+  >
+        <!-- Target the content area where message body is displayed -->
+        <xpath
+      expr="//div[hasclass('o-mail-Message-content')]"
+      position="inside"
+    >
+            <!-- Add generation parameters display for user messages with generation data -->
+            <t t-if="this.isLLMUserGenerationMessage">
+                <!-- Generation Parameters Summary -->
+                <div class="o_llm_generation_params mt-2 small border-top pt-2">
+                    <details>
+                        <summary class="text-muted" style="cursor: pointer;">
+                            <i class="oi me-1" data-icon="deployed_code" />
+                            <strong>Generation Input</strong>
+                        </summary>
+                        <pre class="bg-light p-2 rounded small mt-2 mb-0"><code
+                t-out="this.generationDataFormatted"
+              /></pre>
+                    </details>
+                </div>
+            </t>
+
+            <!-- Add generation output display for assistant messages with generation data -->
+            <t t-if="this.isLLMAssistantGenerationMessage">
+                <!-- Generation Output Summary -->
+                <div class="o_llm_generation_output mt-2 small border-top pt-2">
+                    <details>
+                        <summary class="text-muted" style="cursor: pointer;">
+                            <i class="oi me-1" data-icon="extension" />
+                            <strong>Generation Output Data</strong>
+                        </summary>
+                        <pre class="bg-light p-2 rounded small mt-2 mb-0"><code
+                t-out="this.generationOutputFormatted"
+              /></pre>
+                    </details>
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>

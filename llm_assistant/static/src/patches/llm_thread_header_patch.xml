@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- Extend existing thread header to add assistant dropdown -->
+    <t
+    t-name="llm_thread.LLMThreadHeader"
+    t-inherit="llm_thread.LLMThreadHeader"
+    t-inherit-mode="extension"
+  >
+        <!-- Add assistant dropdown to DESKTOP header (after tools dropdown) -->
+        <xpath
+      expr="//div[hasclass('o-llm-thread-header')]//Dropdown[contains(@t-if, 'availableTools')]"
+      position="after"
+    >
+            <!-- Assistant Dropdown -->
+            <Dropdown t-if="this.availableAssistants.length > 0 or this.currentAssistant">
+                <button
+          class="btn btn-sm btn-outline-secondary dropdown-toggle"
+        >
+                    <i class="oi me-1" data-icon="person" />
+                    <span
+            t-if="this.currentAssistant"
+            t-out="this.currentAssistant.name"
+          />
+                    <span t-else="">No Assistant</span>
+                </button>
+                <t t-set-slot="content">
+                    <!-- Clear Assistant Option -->
+                    <t t-if="this.currentAssistant">
+                        <DropdownItem
+              onSelected="() => this.clearAssistant()"
+              class="'text-danger'"
+            >
+                            <i class="oi me-2" data-icon="close" />
+                            Clear Assistant
+                        </DropdownItem>
+                        <div class="dropdown-divider" />
+                    </t>
+
+                    <!-- Available Assistants -->
+                    <t
+            t-foreach="this.availableAssistants"
+            t-as="assistant"
+            t-key="assistant.id"
+          >
+                        <DropdownItem
+              onSelected="() => this.selectAssistant(assistant)"
+            >
+                            <div class="d-flex align-items-center">
+                                <i
+                  t-if="this.currentAssistant?.id === assistant.id"
+                  class="oi me-2 text-success"
+                  data-icon="check"
+                />
+                                <span t-out="assistant.name" />
+                            </div>
+                        </DropdownItem>
+                    </t>
+
+                    <!-- No Assistants Available -->
+                    <div
+            t-if="this.availableAssistants.length === 0"
+            class="dropdown-item-text text-muted"
+          >
+                        No assistants available
+                    </div>
+                </t>
+            </Dropdown>
+        </xpath>
+
+        <!-- Mobile: No assistant dropdown in header - use form view via cog button instead -->
+    </t>
+</templates>

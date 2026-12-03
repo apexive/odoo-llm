@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_llm_generation_job_user,llm.generation.job.user,llm.generation.job,base.group_user,crud,
+access_llm_generation_job_manager,llm.generation.job.manager,llm.generation.job,llm.group_llm_manager,crud,
+access_llm_generation_queue_user,llm.generation.queue.user,llm.generation.queue,base.group_user,r,
+access_llm_generation_queue_manager,llm.generation.queue.manager,llm.generation.queue,llm.group_llm_manager,crud,
