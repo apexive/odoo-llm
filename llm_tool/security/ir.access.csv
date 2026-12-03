@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+llm_tool_rule_general,LLM Tools: General category for all users,llm.tool,base.group_user,r,"[('category', '=', 'general')]"
+llm_tool_rule_llm_manager,LLM Tools: LLM Manager sees all,llm.tool,llm.group_llm_manager,r,
+llm_tool_rule_admin,LLM Tools: Admin sees all,llm.tool,base.group_system,crud,
+access_llm_tool_consent_config_user,llm.tool.consent.config.user,llm.tool.consent.config,base.group_user,r,
+access_llm_tool_consent_config_system,llm.tool.consent.config.system,llm.tool.consent.config,base.group_system,crud,

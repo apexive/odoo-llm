@@ -6,8 +6,9 @@
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form_simple_modif" />
         <field name="arch" type="xml">
-            <!-- Add button next to "New API Key" in API Keys group -->
-            <xpath expr="//button[@name='api_key_wizard']" position="after">
+            <!-- Add button after the API key buttons (Odoo 20: "Create API Key" and
+                 "Create Read-only API Key" are both named api_key_wizard) -->
+            <xpath expr="//button[@name='api_key_wizard'][last()]" position="after">
                 <button
           name="action_new_mcp_key"
           type="object"

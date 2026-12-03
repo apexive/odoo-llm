@@ -1,6 +1,6 @@
 {
     "name": "LLM MCP Server",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Technical",
     "summary": "MCP server exposing Odoo LLM tools to Claude Desktop and other MCP hosts",
     "description": """
@@ -32,12 +32,12 @@
         "python": ["mcp"],
     },
     "data": [
-        "security/ir.model.access.csv",
         "data/llm_mcp_server_config.xml",
         "views/llm_mcp_server_config_views.xml",
         "views/llm_mcp_session_views.xml",
         "views/res_users_views.xml",
         "wizards/mcp_key_wizard_views.xml",
+        "security/ir.access.csv",
     ],
     "images": [
         "static/description/banner.jpeg",

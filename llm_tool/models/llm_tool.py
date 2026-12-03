@@ -1,6 +1,9 @@
+import collections.abc
+import functools
 import inspect
 import json
 import logging
+import typing
 from typing import Any, get_type_hints
 
 from pydantic import create_model
@@ -8,6 +11,49 @@ from pydantic import create_model
 from odoo import _, api, fields, models
 
 _logger = logging.getLogger(__name__)
+
+
+def _lenient_signature(func):
+    """Return ``func``'s signature with string annotations evaluated leniently.
+
+    Odoo's ORM methods use ``from __future__ import annotations`` with types imported
+    only under ``TYPE_CHECKING`` (e.g. ``read(self, fields: Sequence[str] | None)``),
+    so strict evaluation (``get_type_hints`` / ``inspect.signature(eval_str=True)``)
+    raises ``NameError``. Unresolvable annotations fall back to ``Any``.
+    """
+    namespace = {
+        **vars(typing),
+        **vars(collections.abc),
+        **getattr(func, "__globals__", {}),
+    }
+
+    def resolve(annotation):
+        if isinstance(annotation, str):
+            try:
+                return eval(annotation, namespace)  # noqa: S307 - code annotations
+            except Exception:  # noqa: BLE001
+                return Any
+        return annotation
+
+    signature = inspect.signature(func)
+    return signature.replace(
+        parameters=[
+            param.replace(annotation=resolve(param.annotation))
+            for param in signature.parameters.values()
+        ],
+        return_annotation=inspect.Signature.empty,
+    )
+
+
+def _with_lenient_signature(func):
+    """Wrap ``func`` exposing a ``__signature__`` with resolved annotations."""
+
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+
+    wrapper.__signature__ = _lenient_signature(func)
+    return wrapper
 
 
 class LLMTool(models.Model):
@@ -146,8 +192,17 @@ class LLMTool(models.Model):
 
     def get_pydantic_model_from_signature(self, method):
         """Create a Pydantic model from a method signature"""
-        type_hints = get_type_hints(method)
-        signature = inspect.signature(method)
+        try:
+            type_hints = get_type_hints(method)
+            signature = inspect.signature(method)
+        except NameError:
+            # Unresolvable string annotations (e.g. Odoo ORM methods)
+            signature = _lenient_signature(method)
+            type_hints = {
+                name: param.annotation
+                for name, param in signature.parameters.items()
+                if param.annotation is not param.empty
+            }
         fields = {}
 
         for param_name, param in signature.parameters.items():
@@ -199,9 +254,17 @@ class LLMTool(models.Model):
         method_func = self._get_implementation_method()
 
         # Use MCP SDK's func_metadata to generate proper schema
-        from mcp.server.fastmcp.utilities.func_metadata import func_metadata
+        # (mcp>=2 renamed FastMCP to MCPServer; keep mcp 1.x working too)
+        try:
+            from mcp.server.mcpserver.utilities.func_metadata import func_metadata
+        except ImportError:
+            from mcp.server.fastmcp.utilities.func_metadata import func_metadata
 
-        func_meta = func_metadata(method_func)
+        try:
+            func_meta = func_metadata(method_func)
+        except Exception:  # noqa: BLE001 - mcp's InvalidSignature (path varies by version)
+            # Unresolvable string annotations (e.g. Odoo ORM methods like read())
+            func_meta = func_metadata(_with_lenient_signature(method_func))
 
         # Get MCP-compatible schema
         schema = func_meta.arg_model.model_json_schema(by_alias=True)
@@ -483,7 +546,8 @@ class LLMTool(models.Model):
         )
 
         # Return plain dict following 'Models Return Plain Data' pattern
-        return mcp_tool.model_dump(exclude_none=True)
+        # by_alias: MCP wire format is camelCase (mcp>=2 uses snake_case field names)
+        return mcp_tool.model_dump(exclude_none=True, by_alias=True)
 
     @api.onchange("implementation")
     def _onchange_implementation(self):

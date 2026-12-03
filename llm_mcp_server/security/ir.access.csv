@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_llm_mcp_server_config_manager,llm.mcp.server.config manager,llm.mcp.server.config,llm.group_llm_manager,crud,
+access_llm_mcp_server_config_public,llm.mcp.server.config public,llm.mcp.server.config,base.group_everyone,r,
+access_llm_mcp_session_manager,llm.mcp.session manager,llm.mcp.session,llm.group_llm_manager,crud,
+access_llm_mcp_session_public,llm.mcp.session public,llm.mcp.session,base.group_everyone,cru,
+access_llm_mcp_key_show_user,llm.mcp.key.show user,llm.mcp.key.show,base.group_user,crud,

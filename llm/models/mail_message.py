@@ -1,4 +1,4 @@
-from odoo import api, fields, models, tools
+from odoo import api, fields, models
 
 
 class MailMessage(models.Model):
@@ -37,7 +37,7 @@ class MailMessage(models.Model):
             else:
                 message.llm_role = False
 
-    @tools.ormcache()
+    @api.ormcache()
     def get_llm_roles(self):
         """Get cached mapping of LLM subtype IDs to clean role names and vice versa.
 
@@ -101,12 +101,15 @@ class MailMessage(models.Model):
         return {message: message.llm_role == role for message in self}
 
     def to_store_format(self):
-        """Convert message to store format compatible with Odoo 18.0. Used by frontend js components"""
+        """Convert message to the mail Store format. Used by frontend js components.
+
+        Odoo 20: ``mail.message._to_store()`` and ``Store.get_result()`` were removed;
+        fields are now declared via ``_store_message_fields`` and the payload is built
+        with ``_build_result()`` (which does not auto-send it over the bus).
+        """
         self.ensure_one()
         from odoo.addons.mail.tools.discuss import Store
 
-        store = Store()
-        self._to_store(store)
-        result = store.get_result()
+        result = Store().add(self, "_store_message_fields")._build_result()
 
         return result["mail.message"][0]

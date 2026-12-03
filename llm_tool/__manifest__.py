@@ -1,6 +1,6 @@
 {
     "name": "LLM Tool",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Technical",
     "summary": "Function calling and tool execution for LLM models to interact with Odoo",
     "description": """
@@ -30,14 +30,13 @@
         "python": ["pydantic>=2.0.0", "mcp"],
     },
     "data": [
-        "security/ir.model.access.csv",
-        "security/llm_tool_rules.xml",
         "views/llm_tool_views.xml",
         "views/llm_tool_consent_config_views.xml",
         "data/llm_tool_data.xml",
         "data/llm_tool_consent_config_data.xml",
         "data/server_actions.xml",
         "views/llm_menu_views.xml",
+        "security/ir.access.csv",
     ],
     "images": [
         "static/description/banner.jpeg",

@@ -52,7 +52,7 @@
                     <!-- Helpful Note -->
                     <div class="text-muted mt-3">
                         <p>
-                            <i class="fa fa-info-circle" />
+                            <i class="oi oi-filled" data-icon="info" />
                             Select the models you want to import or update. New models will be created, and existing ones will be updated if modified.
                         </p>
                     </div>

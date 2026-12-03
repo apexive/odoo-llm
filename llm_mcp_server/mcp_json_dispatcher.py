@@ -14,7 +14,8 @@ from mcp.types import (
     PARSE_ERROR,
 )
 
-from odoo.http import JsonRPCDispatcher, request
+from odoo.http import request
+from odoo.http.dispatcher import JsonRPCDispatcher
 
 _logger = logging.getLogger(__name__)
 

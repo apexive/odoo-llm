@@ -26,6 +26,10 @@ CONTENT_TYPE_JSON = "application/json"
 MCP_SESSION_ID_HEADER = "Mcp-Session-Id"
 MCP_PROTOCOL_VERSION_HEADER = "Mcp-Protocol-Version"
 
+# Odoo 20: API keys are scoped and bearer auth matches the scope exactly.
+# 'rpc' is the scope of standard user API keys (same as Odoo's own /json routes).
+MCP_BEARER_SCOPE = "rpc"
+
 
 class MCPInitializeResponse(BaseModel):
     """Wrapper for MCP initialize method response"""
@@ -40,7 +44,9 @@ def requires_bearer_auth(handler_func):
     def wrapper(self, *args, **kwargs):
         # Clean up the public uid and use built-in _auth_method_bearer
         request.update_env(user=False)
-        request.env["ir.http"]._auth_method_bearer()
+        request.env["ir.http"]._auth_method_bearer(
+            {"auth": "bearer", "bearer_scope": MCP_BEARER_SCOPE}
+        )
 
         # Authentication succeeded - proceed with handler
         return handler_func(self, *args, **kwargs)
@@ -89,13 +95,20 @@ class MCPController(http.Controller):
             # All other methods return result directly
             result = dispatch_result
 
-        # Convert pydantic result object to dict
+        # Convert pydantic result object to dict (camelCase wire format, see mcp>=2)
         if hasattr(result, "model_dump"):
-            return result.model_dump(exclude_none=True)
+            return result.model_dump(exclude_none=True, by_alias=True)
         else:
             return result or {}
 
-    @http.route("/mcp", type="http", auth="bearer", methods=["DELETE"], csrf=False)
+    @http.route(
+        "/mcp",
+        type="http",
+        auth="bearer",
+        bearer_scope=MCP_BEARER_SCOPE,
+        methods=["DELETE"],
+        csrf=False,
+    )
     def mcp_delete_session(self):
         """MCP endpoint for session termination"""
         return self._handle_delete_session()

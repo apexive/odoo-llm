@@ -1,5 +1,6 @@
 from odoo import _, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import SQL
 
 from odoo.addons.base.models.res_users import check_identity
 
@@ -19,8 +20,16 @@ class APIKeyDescriptionMCP(models.TransientModel):
         self.check_access_make_key()
 
         description = self.sudo()
+        # The `readonly` argument only exists in recent 20.0 builds (added together
+        # with the "Read-only API Key" button), so only pass it when requested.
+        generate_kwargs = {}
+        if self.env.context.get("make_readonly_token"):
+            generate_kwargs["readonly"] = True
         k = self.env["res.users.apikeys"]._generate(
-            None, description.name, self.expiration_date
+            description.scope,
+            description.name,
+            self.expiration_date,
+            **generate_kwargs,
         )
         description.unlink()
 
@@ -51,11 +60,18 @@ class APIKeyDescriptionMCP(models.TransientModel):
         }
 
 
-class LlmMcpKeyShow(models.AbstractModel):
-    """Show MCP Key with ready-to-use configuration snippets."""
+class LlmMcpKeyShow(models.Model):
+    """Show MCP Key with ready-to-use configuration snippets.
+
+    Odoo 20: abstract models can no longer be instantiated with new() (used by
+    the web client onchange), so this mirrors res.users.apikeys.show: a
+    table-less model backed by a dummy SQL expression.
+    """
 
     _name = "llm.mcp.key.show"
     _description = "Show MCP Key with Configs"
+    _auto = False  # no table
+    _table_sql = SQL("(0)")
 
     # Required for onchange that returns the key value
     id = fields.Id()

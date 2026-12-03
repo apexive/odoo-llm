@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+llm_provider_rule_all,LLM Providers: read-only for all users,llm.provider,base.group_user,r,
+llm_provider_rule_manager,LLM Providers: full access for managers,llm.provider,llm.group_llm_manager,crud,
+llm_model_rule_all,LLM Models: read-only for all users,llm.model,base.group_user,r,
+llm_model_rule_manager,LLM Models: full access for managers,llm.model,llm.group_llm_manager,crud,
+access_llm_publisher_user,llm.publisher.user,llm.publisher,base.group_user,r,
+access_llm_publisher_manager,llm.publisher.manager,llm.publisher,llm.group_llm_manager,crud,
+access_llm_fetch_models_wizard_manager,llm.fetch.models.wizard.manager,llm.fetch.models.wizard,llm.group_llm_manager,crud,
+access_llm_fetch_models_line_manager,llm.fetch.models.line.manager,llm.fetch.models.line,llm.group_llm_manager,crud,
