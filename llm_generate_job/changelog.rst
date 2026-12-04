@@ -9,6 +9,8 @@
 * [FIX] "Retry Failed Jobs", queue position and "view jobs" actions referenced
   invalid fields, values or view types
 * [FIX] Success rate was displayed multiplied by 100
+* [FIX] Jobs waiting in the provider's queue are no longer sent to the provider again,
+  and jobs completed by the provider itself no longer log an error
 
 18.0.1.0.0 (2025-10-23)
 ~~~~~~~~~~~~~~~~~~~~~~~

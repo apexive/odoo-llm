@@ -389,6 +389,11 @@ class LLMGenerationQueue(models.Model):
         for job in running_jobs:
             try:
                 status = job.check_status()
+                if job.state != "running":
+                    # The provider already finished the job (e.g. fal.ai processes
+                    # the result itself): nothing left to do
+                    updated_count += 1
+                    continue
                 if status:
                     if status.get("state") == "completed":
                         # Handle completion
@@ -401,16 +406,12 @@ class LLMGenerationQueue(models.Model):
                         job.action_fail(status.get("error_message"))
                         updated_count += 1
                     elif status.get("state") == "queued":
-                        # Provider reports job is still queued, update our state
-                        job.write(
-                            {
-                                "state": "queued",
-                                "started_at": False,  # Clear started_at since it's not actually running
-                            }
-                        )
-                        updated_count += 1
+                        # The job is waiting in the provider's own queue. It stays
+                        # "running" here: moving it back to "queued" made
+                        # _process_all_queues() submit it to the provider again.
                         _logger.info(
-                            f"Job {job.id} moved back to queued state (provider reports queued)"
+                            f"Job {job.id} is still queued at the provider "
+                            f"(position {status.get('position')})"
                         )
             except Exception as e:
                 _logger.error(f"Error checking status for job {job.id}: {e}")
